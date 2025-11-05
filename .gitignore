@@ -1,0 +1,61 @@
+# ===================================
+# Node.js & JavaScript Project Ignore
+# ===================================
+
+# Node dependencies
+node_modules/
+
+# Environment files (API keys, secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build & dist outputs
+dist/
+build/
+.cache/
+coverage/
+.tmp/
+out/
+
+# OS-specific files
+Desktop.ini
+
+# Optional: Ignore test snapshots
+__snapshots__/
+
+# Ignore local runtime data
+*.pid
+*.seed
+*.pid.lock
+
+# Ignore coverage data from testing
+coverage/
+*.lcov
+
+# Ignore generated QR or images (if temporary)
+public/qr_*.png
+
+# Optional: Ignore local uploads or tmp files
+uploads/
+tmp/
