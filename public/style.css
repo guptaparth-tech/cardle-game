@@ -1,0 +1,308 @@
+/* =========================================
+   Cardle — Refined Wordle-like UI (Light)
+   ========================================= */
+
+:root {
+    --bg: #fafafa;
+    --panel: #ffffff;
+    --border: #d3d6da;
+    --text: #121213;
+    --muted: #6b6b6b;
+    --green: #6aaa64;
+    /* NYT Wordle correct */
+    --yellow: #c9b458;
+    /* NYT Wordle present */
+    --gray: #787c7e;
+    /* NYT Wordle absent */
+    --accent: #538d4e;
+    --shadow: 0 6px 18px rgba(20, 20, 20, 0.06);
+    --max-width: 520px;
+}
+
+/* Page layout */
+* {
+    box-sizing: border-box
+}
+
+html,
+body {
+    height: 100%
+}
+
+body {
+    margin: 0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg, #fff 0%, #f6f7f8 100%);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px;
+}
+
+/* App shell */
+.app {
+    width: 100%;
+    max-width: var(--max-width);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: center;
+}
+
+/* Header */
+.header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.2px
+}
+
+.subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px
+}
+
+/* status row */
+.status-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+
+.status-chip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* panel container */
+.panel {
+    width: 100%;
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+/* board (6 rows x 5 columns) */
+.board {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    margin: 6px 0 12px;
+}
+
+.board-row {
+    display: flex;
+    gap: 8px;
+}
+
+.tile {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    background: transparent;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    backface-visibility: hidden;
+    transform-style: preserve-3d;
+    transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, color 160ms ease;
+    perspective: 1000px;
+    position: relative;
+}
+
+/* front/back for flip */
+.tile-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transform-origin: center;
+    transition: transform 350ms cubic-bezier(.2, .9, .3, 1), background 250ms, color 250ms;
+    transform: rotateX(0deg);
+}
+
+.tile.flipping .tile-inner {
+    transform: rotateX(90deg);
+}
+
+/* halfway */
+.tile.revealed .tile-inner {
+    transform: rotateX(0deg);
+}
+
+/* color states */
+.tile.correct {
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--panel);
+}
+
+.tile.present {
+    border-color: var(--yellow);
+    background: var(--yellow);
+    color: var(--panel);
+}
+
+.tile.absent {
+    border-color: var(--gray);
+    background: var(--gray);
+    color: var(--panel);
+}
+
+/* keyboard */
+.keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.k-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.key {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 6px;
+    min-width: 46px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 2px 6px rgba(20, 20, 20, 0.04);
+    transition: transform 80ms ease, background 160ms;
+}
+
+.key.small {
+    min-width: 40px;
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+.key.wide {
+    min-width: 92px;
+    padding: 10px 20px;
+}
+
+.key:active {
+    transform: translateY(1px) scale(0.997);
+}
+
+/* key coloring states - priority: correct > present > absent */
+.key.correct {
+    background: var(--green);
+    color: var(--panel);
+    border-color: var(--green);
+}
+
+.key.present {
+    background: var(--yellow);
+    color: var(--panel);
+    border-color: var(--yellow);
+}
+
+.key.absent {
+    background: var(--gray);
+    color: var(--panel);
+    border-color: var(--gray);
+}
+
+/* small helper */
+.hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    text-align: center;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+/* modal */
+.modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(18, 18, 18, 0.35);
+    z-index: 40;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 180ms;
+}
+
+.modal.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+.modal-box {
+    width: 320px;
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.modal-box h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    color: var(--accent);
+}
+
+.modal-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+/* responsive */
+@media (max-width:460px) {
+    .tile {
+        width: 52px;
+        height: 52px;
+        font-size: 20px;
+    }
+
+    .key.wide {
+        min-width: 68px;
+    }
+}

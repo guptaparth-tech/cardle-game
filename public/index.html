@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cardle — Host Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .monitor {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 16px;
+    }
+    .status-bubble {
+      background: rgba(255,255,255,0.1);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .phase-lock { color: var(--yellow); }
+    .phase-swap { color: var(--accent); }
+    .phase-guessing { color: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="host-root">
+    <header>
+      <h1>Cardle — Host Dashboard</h1>
+      <p class="muted">Run this on the laptop. Phones scan QR codes to join as Team A or Team B.</p>
+    </header>
+
+    <section class="monitor">
+      <div class="status-bubble">Round: <span id="roundNum">0</span></div>
+      <div class="status-bubble">Phase: <span id="phaseStatus">setup</span></div>
+      <div class="status-bubble">Active Team: <span id="activeTeam">—</span></div>
+    </section>
+
+    <section class="cards-row">
+      <div class="card panel">
+        <h2>Team A</h2>
+        <div id="qrA" class="qrbox">Loading QR…</div>
+        <div class="small muted" id="urlA"></div>
+      </div>
+      <div class="card panel">
+        <h2>Team B</h2>
+        <div id="qrB" class="qrbox">Loading QR…</div>
+        <div class="small muted" id="urlB"></div>
+      </div>
+    </section>
+
+    <section class="panel host-controls">
+      <button id="openA" class="btn">Open Team A</button>
+      <button id="openB" class="btn">Open Team B</button>
+      <button id="openBoth" class="btn">Open Both</button>
+      <div class="hint">WebSocket: <span id="wsStatus">disconnected</span></div>
+    </section>
+
+    <section class="panel logbox">
+      <h3>Game Log</h3>
+      <div id="glog" class="log"></div>
+    </section>
+  </div>
+
+  <script>
+    const qrAEl = document.getElementById('qrA');
+    const qrBEl = document.getElementById('qrB');
+    const urlAEl = document.getElementById('urlA');
+    const urlBEl = document.getElementById('urlB');
+    const openA = document.getElementById('openA');
+    const openB = document.getElementById('openB');
+    const openBoth = document.getElementById('openBoth');
+    const glog = document.getElementById('glog');
+    const wsStatus = document.getElementById('wsStatus');
+    const roundNum = document.getElementById('roundNum');
+    const phaseStatus = document.getElementById('phaseStatus');
+    const activeTeamEl = document.getElementById('activeTeam');
+
+    // fetch QR images
+    fetch('/qrA').then(r=>r.json()).then(j=>{
+      qrAEl.innerHTML = `<img src=\"${j.data}\" alt=\"qrA\"/>`;
+      urlAEl.textContent = j.url;
+    });
+    fetch('/qrB').then(r=>r.json()).then(j=>{
+      qrBEl.innerHTML = `<img src=\"${j.data}\" alt=\"qrB\"/>`;
+      urlBEl.textContent = j.url;
+    });
+
+    openA.onclick = ()=> window.open(`/team.html?team=A`, '_blank');
+    openB.onclick = ()=> window.open(`/team.html?team=B`, '_blank');
+    openBoth.onclick = ()=> {
+      window.open(`/team.html?team=A`, '_blank');
+      window.open(`/team.html?team=B`, '_blank');
+    };
+
+    const ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/ws');
+    ws.onopen = ()=>{ wsStatus.textContent='connected'; wsStatus.style.color='lightgreen'; }
+    ws.onclose = ()=>{ wsStatus.textContent='disconnected'; wsStatus.style.color='salmon'; }
+
+    ws.onmessage = (ev)=>{
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch { msg = { type:'text', payload:ev.data }; }
+
+      if (msg.type === 'broadcast') {
+        const d = document.createElement('div');
+        d.textContent = msg.payload;
+        glog.prepend(d);
+      }
+      if (msg.type === 'turn') {
+        roundNum.textContent = msg.turn;
+      }
+      if (msg.type === 'phase') {
+        phaseStatus.textContent = msg.phase;
+        phaseStatus.className = 'phase-' + msg.phase;
+      }
+      if (msg.type === 'activeTeam') {
+        activeTeamEl.textContent = msg.team;
+      }
+    };
+  </script>
+</body>
+</html>

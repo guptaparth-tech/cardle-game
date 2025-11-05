@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cardle — Team</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="team-root">
+    <header>
+      <h1 id="title">Cardle — Team</h1>
+      <div class="muted small">Play using cards: A,2,3,4,5,6,7,8,9,10,J,Q,K</div>
+    </header>
+
+    <section class="panel status">
+      <div>Player: <strong id="teamLabel">—</strong></div>
+      <div>Phase: <strong id="phase">idle</strong></div>
+      <div>Turn: <strong id="turnNum">0</strong></div>
+    </section>
+
+    <section class="panel game-setup">
+      <h3>Your secret (5 cards) — opponent must guess this</h3>
+      <div id="secretInputs" class="row"></div>
+      <button id="submitSecret" class="btn">Submit Secret</button>
+    </section>
+
+    <section class="panel guess-area">
+      <h3>Your guesses</h3>
+      <div id="guessInputs" class="row"></div>
+      <button id="submitGuess" class="btn">Submit Guess</button>
+      <div id="feedback" class="hint"></div>
+      <div id="guessBoard" class="board"></div>
+    </section>
+
+    <section class="panel logbox">
+      <h3>Activity</h3>
+      <div id="log" class="log"></div>
+    </section>
+  </div>
+
+  <script src="main.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const TEAM = (params.get('team') || 'A').toUpperCase();
+    document.getElementById('teamLabel').textContent = `Team ${TEAM}`;
+    document.getElementById('title').textContent = `Cardle — Team ${TEAM}`;
+    window.__cardle_init && window.__cardle_init({ team: TEAM });
+  </script>
+</body>
+</html>
